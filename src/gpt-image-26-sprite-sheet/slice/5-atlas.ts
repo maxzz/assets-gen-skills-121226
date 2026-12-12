@@ -79,7 +79,7 @@ export function atlasJson(
             frames,
             animations: { [name]: order },
             meta: {
-                app: 'gpt-image-26-sprite-sheet src/slice.ts',
+                app: 'gpt-image-26-sprite-sheet src/gpt-image-26-sprite-sheet/slice.ts',
                 version: '1.0',
                 image: `${name}_atlas.png`,
                 format: 'RGBA8888',

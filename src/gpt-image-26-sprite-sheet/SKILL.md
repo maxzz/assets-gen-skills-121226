@@ -4,7 +4,8 @@ description: >-
   Make 2D game sprite sheets with GPT Image 2.6 on varg and turn them into
   game-ready files: a strict 4×4 sheet spec (16 frames, equal cells, fixed scale
   and ground line; credited to @SSSS_CRYPTOMAN, translated from Japanese), then
-  dist/slice.js — the Vite build of src/slice.ts — cuts the sheet into frames,
+  dist/slice.js — the Vite build of src/gpt-image-26-sprite-sheet/slice.ts
+  in the source repo — cuts the sheet into frames,
   keys out the background, puts every frame on one ground line, and writes a
   looping GIF, a clean atlas PNG and a JSON atlas (TexturePacker JSON Hash) for
   Phaser, with the Godot steps. Also covers the native GIF route and turning
@@ -15,8 +16,10 @@ description: >-
   or pixel-art sprites (the model fails at pixel art).
 license: MIT
 compatibility: >-
-  Needs Node.js 20 or newer. Run `npm install` in this skill's folder first:
-  in a source checkout it also builds dist/slice.js with Vite. Slicing does not
+  Needs Node.js 20 or newer. In this installed skill folder, run
+  `npm install` first to fetch `sharp`. In a source checkout, run
+  `npm install` at the repo root and `npm run build` to assemble
+  skills/gpt-image-26-sprite-sheet/dist/slice.js with Vite. Slicing does not
   need ImageMagick or bash. Making
   the sheet still needs a VARG_API_KEY or the varg MCP connection
   (https://mcp.varg.ai/mcp). One sheet costs one image: 6 credits at 1024×1024
@@ -46,7 +49,7 @@ Two routes:
 | Timing | Yours, in the engine | `frame_duration_ms` |
 | Cost | one image (6 credits at 1024², more for 2048², estimate first) | one image |
 
-The slicer is `dist/slice.js`, built by Vite from `src/slice.ts`. Run that file. Do not reimplement the crop, key, align, GIF, or JSON steps. If `dist/slice.js` is missing, or Node cannot resolve `sharp`, run `npm install` in this skill's folder. After any edit to `src/slice.ts`, run `npm run build`.
+The slicer is `dist/slice.js` in this skill folder, built by Vite from `slice.ts` here (in the source repo: `src/gpt-image-26-sprite-sheet/slice.ts`, assembled to `skills/gpt-image-26-sprite-sheet/dist/slice.js`). Run that file. Do not reimplement the crop, key, align, GIF, or JSON steps. If `dist/slice.js` is missing, or Node cannot resolve `sharp`, run `npm install` in this skill's folder (in a source checkout: `npm install` then `npm run build` at the repo root). After any edit to `slice.ts` in the source repo, run `npm run build` at the repo root.
 
 ## 1. The 4×4 sheet spec
 
@@ -209,7 +212,7 @@ identical between them.
 
 ## 3. Slice it: dist/slice.js
 
-From this skill's folder, after `npm install`:
+From this skill's folder, after `npm install` (in a source checkout, after repo-root `npm install` + `npm run build`, run `node skills/gpt-image-26-sprite-sheet/dist/slice.js ...` instead):
 
 ```bash
 node dist/slice.js knight_run.png 4 4
@@ -276,7 +279,7 @@ A one-page GIF is sliced like a PNG.
 
 | What you see | Fix |
 |---|---|
-| `dist/slice.js` is missing, or Node cannot find `sharp` | In this skill's folder, `npm install` (Node.js 20+). After editing `src/slice.ts`, `npm run build` |
+| `dist/slice.js` is missing, or Node cannot find `sharp` | In this skill's folder, `npm install` (Node.js 20+). In a source checkout: repo-root `npm install` + `npm run build`; after editing `src/gpt-image-26-sprite-sheet/slice.ts`, rebuild the same way |
 | A limb, sword or effect crosses into the next cell | The "everything inside its cell" block; smaller swings; a bigger sheet (2048²) |
 | The character grows or shrinks between frames | "The same character scale in all 16 frames", "No camera zoom" |
 | The feet jump up and down | `--align` (not for airborne frames) |

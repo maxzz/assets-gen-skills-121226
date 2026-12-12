@@ -9,7 +9,7 @@ export default defineConfig({
     noExternal: ['gifenc'],
   },
   build: {
-    ssr: 'src/slice.ts',
+    ssr: 'slice.ts',
     outDir: 'dist',
     emptyOutDir: true,
     copyPublicDir: false,
