@@ -1,24 +1,24 @@
 ---
 name: Multi-Skill Repo Structure
-overview: Compare three layouts for turning this single-skill repo into a multi-skill repo whose per-skill source folders under src/ build into one unified, gitignored output folder skills/ installable via `pnpm dlx skills add`, then migrate the one existing skill (`gpt-image-26-sprite-sheet`) as the first drop-in instance. No npm registry publishing, per your choice.
+overview: Compare three layouts for turning this single-skill repo into a multi-skill repo whose per-skill source folders under src/ (each with its own assets/ and test/) build into one unified, gitignored output folder skills/ installable via `pnpm dlx skills add`, then migrate the one existing skill (`gpt-image-26-sprite-sheet`) as the first drop-in instance. No root-level assets/ folder and no root SKILL.md remain. No npm registry publishing, per your choice.
 todos:
   - id: move-skill-folder
-    content: Move skill sources into src/gpt-image-26-sprite-sheet/ (code at skill root, test/ subfolder, optional assets/ subfolder); new root README; root assets/ archives untouched
+    content: Move skill sources incl. SKILL.md/README into src/gpt-image-26-sprite-sheet/ (code at skill root, test/ subfolder); distribute root assets/ into src/<skill>/assets/{original,docs}/ and remove root assets/; new repo-level root README
     status: pending
   - id: split-manifests
-    content: Create src/<skill>/package.json (v1.0.5 + skill descriptor, sharp runtime dep); slim root package.json to private orchestrator; regen lockfile
+    content: Create src/<skill>/package.json (v1.0.5 + skill descriptor incl. assets exclude list, sharp runtime dep); slim root package.json to private orchestrator; regen lockfile
     status: pending
   - id: generalize-scripts
-    content: Generalize bump-version.mjs per skill; replace build-skill.mjs with build-skills.mjs discovering src/* into skills/<name>/; rewire root build/test scripts
+    content: Generalize bump-version.mjs per skill; replace build-skill.mjs with build-skills.mjs discovering src/* (SKILL.md read from skill folder) into skills/<name>/; rewire root build/test scripts
     status: pending
   - id: rewire-config
     content: Update tsconfig include, .gitignore (/skills/ build output), per-skill vite config entry; confirm CI unchanged
     status: pending
   - id: update-docs
-    content: Update root + skill README/SKILL.md paths and add-a-skill recipe
+    content: Update root + skill README/SKILL.md paths and add-a-skill recipe (all Markdown in skill folders, no root assets/)
     status: pending
   - id: verify-e2e
-    content: Typecheck, test, build:skills (bump to 1.0.6), standalone smoke test, skills add -l discovery checks
+    content: Typecheck, test, build:skills (bump to 1.0.6), standalone smoke test, skills add -l discovery checks, no root assets/ or root SKILL.md remains
     status: pending
 isProject: false
 ---
@@ -30,8 +30,8 @@ isProject: false
 - The repo root **is** the single skill: [package.json](package.json) is named `gpt-image-26-sprite-sheet` v1.0.5 with `bin: slice-sprite-sheet -> ./dist/slice.js`, and [SKILL.md](SKILL.md), [src/slice.ts](src/slice.ts) (+ [src/slice/](src/slice/1-options.ts) helper modules), [vite.config.ts](vite.config.ts), and [test/cli.test.mjs](test/cli.test.mjs) all sit at the top level (code under the root `src/`).
 - Build chain: Vite builds `src/slice.ts` to `dist/slice.js` (gifenc bundled, `sharp` external), then [scripts/build-skill.mjs](scripts/build-skill.mjs) assembles `skill-dist/gpt-image-26-sprite-sheet/` (gitignored) containing `SKILL.md` (version-synced by regex), `LICENSE`, `dist/slice.js`, and a generated minimal `package.json` carrying only the `sharp` runtime dependency. [scripts/bump-version.mjs](scripts/bump-version.mjs) patch-bumps the root version before each `build:skill`.
 - Install path today: `pnpm dlx skills add ./skill-dist/gpt-image-26-sprite-sheet`, then `npm install` inside the installed folder fetches `sharp`. This works and must keep working.
-- [assets/original/gpt-image-sprite-sheet/](assets/original/gpt-image-sprite-sheet/SKILL.md) (upstream shell-version snapshot) and [assets/docs/](assets/docs/2026.12.09.26,%201,%20build_skill.md) (session notes) are archives, not skills; they stay untouched at the repo root, distinct from the per-skill `assets/` subfolders inside `src/<skill>/`.
-- Decisions already made: local `skills add` only (no npm publish); start with only the sprite-sheet skill, designed drop-in for future code (TypeScript/Vite) and prompt-only (SKILL.md only) skills; **all skill sources live under `src/<skill>/`, each skill folder may carry its own `assets/` and `test/` subfolders, and all build outputs go to the unified `skills/<skill>/` folder**.
+- The root [assets/original/gpt-image-sprite-sheet/](assets/original/gpt-image-sprite-sheet/SKILL.md) (upstream shell-version snapshot) and [assets/docs/](assets/docs/2026.12.09.26,%201,%20build_skill.md) (session notes) are archives pertaining to this one skill, not repo-wide content. The migration below distributes them into that skill's own `src/<skill>/assets/` folder (byte-preserved, excluded from build output) and deletes the root `assets/` folder.
+- Decisions already made: local `skills add` only (no npm publish); start with only the sprite-sheet skill, designed drop-in for future code (TypeScript/Vite) and prompt-only (SKILL.md only) skills; **all skill sources live under `src/<skill>/`, each skill folder may carry its own `assets/` and `test/` subfolders, all Markdown needed to build a skill (`SKILL.md`, skill `README.md`) lives in that skill's folder and is read from there, there is no root-level `assets/` folder and no root `SKILL.md` after migration (the root `README.md` is repo-level documentation only), and all build outputs go to the unified `skills/<skill>/` folder**.
 
 ## Options considered
 
@@ -42,26 +42,32 @@ Each skill is a self-contained source folder under `src/`; a generalized Node bu
 ```text
 package.json                      (private root orchestrator: vite/typescript/sharp/gifenc for build+test)
 tsconfig.json                     (include: src/**/*.ts — covers skill code and per-skill vite configs)
-scripts/build-skills.mjs          (discovers src/*, builds, assembles skills/<name>/)
+scripts/build-skills.mjs          (discovers src/*, builds from each skill folder, assembles skills/<name>/)
 scripts/bump-version.mjs          (generalized: bumps one skill's package.json)
 src/
-  gpt-image-26-sprite-sheet/      (source for one skill)
+  gpt-image-26-sprite-sheet/      (source for one skill — all of its files live here)
     package.json                  (source manifest + build descriptor, see below)
-    SKILL.md
+    SKILL.md                      (build input, read from here; no root SKILL.md)
+    README.md                     (skill's dev-facing README, not copied to output by default)
     vite.config.ts
     slice.ts                      (entry point, formerly src/slice.ts at root)
     slice/*.ts                    (helper modules, formerly src/slice/*.ts)
-    assets/                       (optional; copied to output when present)
+    assets/                       (runtime files, copied to output; see contract below)
+      original/                   (local archive moved from root assets/, never copied)
+      docs/                       (local session notes moved from root assets/, never copied)
     test/cli.test.mjs             (dev only; never copied to output)
     dist/                         (gitignored Vite intermediate, as today)
 skills/                           (gitignored unified build output, one subfolder per skill)
   gpt-image-26-sprite-sheet/
     SKILL.md  LICENSE  package.json  dist/slice.js
-    assets/                       (only if src/<skill>/assets/ exists)
-assets/original/, assets/docs/    (unchanged root archives — not per-skill assets)
+    assets/                       (runtime assets only — archives excluded)
+README.md                         (repo-level only: layout, build/install, add-a-skill recipe)
+LICENSE                           (repo license, copied into every built skill)
 ```
 
-Per-skill `assets/` vs `test/` contract: `assets/` holds files the installed skill needs at runtime (images, reference files, raw scripts) and is copied verbatim to `skills/<name>/assets/`; `test/` holds dev-only tests and fixtures and never reaches the output. Both are optional and conventional — the builder copies `assets/` if present with no descriptor entry required, so a prompt-only skill can ship assets with zero build configuration.
+There is no root `assets/` folder and no root `SKILL.md`: every asset and every Markdown file a skill needs sits inside `src/<skill>/` and is used from there during the build. The only root Markdown is the repo-level `README.md`, which documents the repository itself rather than any one skill.
+
+Per-skill `assets/` vs `test/` contract: `assets/` holds files pertaining to that specific skill — runtime files the installed skill needs (images, reference files, raw scripts) are copied to `skills/<name>/assets/`, while skill-local archives (the moved `assets/original/` snapshot and `assets/docs/` session notes) stay in `src/<skill>/assets/` but are excluded from the output via the descriptor's `exclude` list; `test/` holds dev-only tests and fixtures and never reaches the output. Both folders are optional and conventional — the builder copies `assets/` if present (minus exclusions) with no further descriptor entry required, so a prompt-only skill can ship runtime assets with zero build configuration.
 
 The per-skill descriptor lives in the skill's own `package.json`, reusing standard fields the output manifest already needs, plus one optional `skill` object for build specifics npm does not define:
 
@@ -79,22 +85,23 @@ The per-skill descriptor lives in the skill's own `package.json`, reusing standa
     "entry": "slice.ts",
     "viteConfig": "vite.config.ts",
     "builtFile": "dist/slice.js",
-    "copy": []
+    "copy": [],
+    "exclude": ["assets/original", "assets/docs"]
   }
 }
 ```
 
-A prompt-only skill simply omits `entry`/`viteConfig`/`builtFile`; the builder then only copies `SKILL.md`, `LICENSE`, `assets/` (if present), and its `copy` paths. Adding a skill = adding a folder under `src/`; no root file changes.
+A prompt-only skill simply omits `entry`/`viteConfig`/`builtFile`; the builder then only copies `SKILL.md`, `LICENSE`, `assets/` (minus `exclude` paths, if present), and its `copy` paths. Adding a skill = adding a folder under `src/`; no root file changes.
 
 - Pros:
   - Minimal evolution of what already works: the current assemble step (copy SKILL.md with version sync, LICENSE, built file, generated minimal manifest) generalizes directly from one hardcoded skill to a discovered list.
-  - True isolation per skill: own Vite config, entry name, externals, `assets/`, `test/`, and version; one skill's build settings cannot break another's.
+  - True isolation per skill: own Vite config, entry name, externals, `assets/`, `test/`, archives, and version; one skill's build settings cannot break another's. Skill-specific assets and Markdown can never collide with another skill's or with root infra.
   - Drop-in for both kinds of future skills (TS/Vite code skills and prompt-only skills) with zero root edits; per-skill `assets/` and `test/` are conventions every new skill gets for free.
   - No new tooling concepts: plain Node scripts + the existing Vite/TypeScript setup; no workspace/lockfile semantics to learn or debug. The root `src/` folder also finally matches its name — it contains only skill sources, no loose files.
   - Each `skills/<name>/` is identical in shape to today's proven `skill-dist/<name>/`, so the install flow is unchanged.
 - Cons:
   - Dependencies are not deduplicated by design: root holds build/test deps once (Vite, TypeScript, `sharp`, `gifenc` resolve upward from skill folders during development), and each built skill re-declares its own runtime deps for standalone install. Two skills needing `sharp` declare it twice (installed copies are independent anyway).
-  - The builder is custom code that must stay correct (discovery, `assets/`/`test/` handling, manifest generation); it replaces npm's built-in packaging machinery.
+  - The builder is custom code that must stay correct (discovery, `assets/`/`test/`/exclude handling, manifest generation); it replaces npm's built-in packaging machinery.
   - Per-skill versions bump via the custom script rather than a package manager command.
 
 ### Option 2: npm Workspaces monorepo (each skill a workspace package)
@@ -126,7 +133,7 @@ Keep one root `package.json`/`vite.config.ts`/`tsconfig.json`; skills live at `s
 
 ### Recommendation
 
-**Option 1**, with your layout: sources under `src/<skill>/` (each with optional `assets/` and `test/`), outputs unified under `skills/<skill>/`. It is the only option that matches all constraints you set — one skill today, drop-in for unknown future skills, local `skills add` distribution, sources in `src/`, builds in `skills/` — without paying for machinery (workspaces, publishable packages) that the constraints rule out. It also reuses the current, already-verified assembler logic almost verbatim, generalized from "the skill" to "every folder under `src/`".
+**Option 1**, with your layout: sources under `src/<skill>/` (each with optional `assets/` and `test/`; no root `assets/` folder, no root `SKILL.md`), outputs unified under `skills/<skill>/`. It is the only option that matches all constraints you set — one skill today, drop-in for unknown future skills, local `skills add` distribution, sources in `src/`, builds in `skills/` — without paying for machinery (workspaces, publishable packages) that the constraints rule out. It also reuses the current, already-verified assembler logic almost verbatim, generalized from "the skill" to "every folder under `src/`".
 
 ```mermaid
 flowchart LR
@@ -141,7 +148,7 @@ flowchart LR
 Yes, the single `skills/` container for built skills makes sense — and it is also what enables installing directly from the repository. Spreading built skill folders across the repo root would work against that goal:
 
 - The skills CLI discovers skills in a GitHub repo at `skills/<name>/SKILL.md` (a root-level `SKILL.md` is only the single-skill-repo convention). Per-skill folders scattered at the root are not a discovery location, so `skills add <owner>/<repo>` would find nothing there, whereas the container layout is found with no path suffix at all.
-- Sources under `src/<name>/SKILL.md` stay outside the CLI's discovery roots (repo root + `skills/`), so unbuilt sources are never mistaken for installable skills. The container also avoids root clutter and name collisions as skills multiply (a future skill folder can never clash with root `src/`, `scripts/`, `assets/`, or `test/`), and needs exactly one gitignore entry.
+- Sources under `src/<name>/SKILL.md` stay outside the CLI's discovery roots (repo root + `skills/`), so unbuilt sources are never mistaken for installable skills. The container also avoids root clutter and name collisions as skills multiply (a future skill folder can never clash with root `src/`, `scripts/`, or `test/`), and needs exactly one gitignore entry.
 - Root-level folders would only save one path segment (`./skills/<name>` vs `./<name>`) — trivial, and not even needed: once the CLI scans the container it lists the skills and lets the user pick, or a `--skill <name>` filter selects one non-interactively (exact flag verified in step 7).
 - Installing directly from the repo then has three forms, in order of convenience:
   - From GitHub, after pushing: `pnpm dlx skills add <owner>/<repo>` — no folder path needed. This requires the built `skills/` output to be **committed**, because a fresh clone otherwise contains only `src/` sources with no built `dist/`. Committing artifacts costs diff noise and stale-build risk (today just one bundled `dist/slice.js` per code skill), so the default stays gitignored for now; flip this only if zero-build GitHub installs become a hard requirement — an explicit decision, not a side effect.
@@ -151,23 +158,24 @@ Yes, the single `skills/` container for built skills makes sense — and it is a
 
 ## Migration steps (Option 1)
 
-1. **Move the sprite-sheet skill under `src/gpt-image-26-sprite-sheet/`, flattening its code to the skill root.** New home for each current file:
-   - [SKILL.md](SKILL.md) -> `src/gpt-image-26-sprite-sheet/SKILL.md`
+1. **Move the sprite-sheet skill under `src/gpt-image-26-sprite-sheet/`, flattening its code to the skill root, and distribute the root `assets/` into the skill.** New home for each current file:
+   - [SKILL.md](SKILL.md) -> `src/gpt-image-26-sprite-sheet/SKILL.md` (build input, read from the skill folder; no root `SKILL.md` remains)
    - [src/slice.ts](src/slice.ts) -> `src/gpt-image-26-sprite-sheet/slice.ts`, and the [src/slice/](src/slice/1-options.ts) helper modules -> `src/gpt-image-26-sprite-sheet/slice/*.ts` (imports are relative, so they keep working unchanged)
    - [vite.config.ts](vite.config.ts) -> `src/gpt-image-26-sprite-sheet/vite.config.ts`, with its SSR entry changed from `src/slice.ts` to `slice.ts` and header-comment paths updated
    - [test/cli.test.mjs](test/cli.test.mjs) -> `src/gpt-image-26-sprite-sheet/test/cli.test.mjs`; its `root` now resolves to the skill folder, so `dist/slice.js` correctly means the per-skill Vite intermediate with no logic change
-   - [README.md](README.md) -> `src/gpt-image-26-sprite-sheet/README.md` as the skill's dev-facing README (build/install paths updated); write a new root README describing the layout and the add-a-skill recipe
-   - `src/gpt-image-26-sprite-sheet/assets/` is **not** created now — the slicer needs no runtime assets today, and an empty folder is untracked by git anyway. The folder appears by convention with the first skill that ships assets; the builder copies it whenever present.
-   Keep the single root [LICENSE](LICENSE) in place; the builder copies it into every built skill (skill-local `LICENSE` overrides later if a future skill differs). Leave the root [assets/original/](assets/original/gpt-image-sprite-sheet/SKILL.md) and [assets/docs/](assets/docs/2026.12.09.26,%201,%20build_skill.md) archives untouched — root `assets/` is the archive, `src/<skill>/assets/` is per-skill runtime content.
-2. **Split the manifests.** Create `src/gpt-image-26-sprite-sheet/package.json` from the current root manifest: keep `name` (v1.0.5 carried over, no reset), `description`, `license`, `type`, `engines`, `bin`, and runtime `dependencies` (`sharp` only, as today), and add the `skill` descriptor shown above. Slim the root [package.json](package.json) to a private orchestrator: `private: true`, repo name, no `bin`/`files`, dev tooling (`vite`, `typescript`, `@types/node`) plus `sharp`/`gifenc` declared at root so builds and tests resolve them by walking up from skill folders. Drop the root `prepare` script (installing the repo no longer silently builds). Regenerate [package-lock.json](package-lock.json) with one `npm install`.
+   - [README.md](README.md) -> `src/gpt-image-26-sprite-sheet/README.md` as the skill's dev-facing README (build/install paths updated); write a new repo-level root `README.md` (layout, build/install, add-a-skill recipe) — it documents the repo, not any one skill
+   - [assets/original/gpt-image-sprite-sheet/](assets/original/gpt-image-sprite-sheet/SKILL.md) -> `src/gpt-image-26-sprite-sheet/assets/original/gpt-image-sprite-sheet/`, moved byte-for-byte untouched (the old `gpt-image-sprite-sheet` name inside is preserved; the standing rule that rename sweeps never touch the original snapshot now applies to this new path)
+   - [assets/docs/](assets/docs/2026.12.09.26,%201,%20build_skill.md) (all five session notes) -> `src/gpt-image-26-sprite-sheet/assets/docs/`
+   Then delete the emptied root `assets/` folder — no root-level `assets/` remains. Keep the single root [LICENSE](LICENSE) in place; the builder copies it into every built skill (a skill-local `LICENSE` inside `src/<skill>/` overrides later if a future skill differs). The moved archives sit in the skill's `assets/` alongside any future runtime assets, but are excluded from build output via the descriptor `exclude` list (step 2, enforced in step 4) — they are skill-local history, not installed content.
+2. **Split the manifests.** Create `src/gpt-image-26-sprite-sheet/package.json` from the current root manifest: keep `name` (v1.0.5 carried over, no reset), `description`, `license`, `type`, `engines`, `bin`, and runtime `dependencies` (`sharp` only, as today), and add the `skill` descriptor shown above, including `"exclude": ["assets/original", "assets/docs"]` for the moved archives. Slim the root [package.json](package.json) to a private orchestrator: `private: true`, repo name, no `bin`/`files`, dev tooling (`vite`, `typescript`, `@types/node`) plus `sharp`/`gifenc` declared at root so builds and tests resolve them by walking up from skill folders. Drop the root `prepare` script (installing the repo no longer silently builds). Regenerate [package-lock.json](package-lock.json) with one `npm install`.
 3. **Generalize the version bump.** Extend [scripts/bump-version.mjs](scripts/bump-version.mjs) to accept a skill name/path argument and patch that skill's `package.json` under `src/<name>/` (single JSON rewrite, no lockfile entry exists per skill without workspaces). Preserve today's semantics: bump runs before assembly only on the explicit skill-build command, never on plain build/test.
-4. **Replace the assembler.** Rewrite [scripts/build-skill.mjs](scripts/build-skill.mjs) as [scripts/build-skills.mjs](scripts/build-skills.mjs): discover `src/*/package.json` folders that contain `SKILL.md` (sorted; optional name filter argument for a single skill); per skill, wipe `skills/<name>/`, run its Vite build in its folder when a `viteConfig`/`entry` is declared (intermediate output stays at `src/<name>/dist/`), copy `SKILL.md` with the existing frontmatter-version sync, copy `LICENSE` (skill-local else root), copy `builtFile` into `skills/<name>/dist/`, copy `assets/` if present to `skills/<name>/assets/`, copy any extra descriptor `copy` paths, and write the generated minimal manifest using the same field pick-list as today's lines 44-56 (with `files` derived from what was actually copied). `test/` is never copied. Print one `pnpm dlx skills add ./skills/<name>` line per built skill. Root scripts become: `build` (assemble all, no bump), `build:skills` (bump built skills, then assemble — the successor to today's `build:skill`), `typecheck`, and `test` (build without bump, typecheck, then run every `src/*/test/*.test.mjs` via a small Node loop in the builder/test script rather than shell globs, for Windows/PowerShell safety).
+4. **Replace the assembler.** Rewrite [scripts/build-skill.mjs](scripts/build-skill.mjs) as [scripts/build-skills.mjs](scripts/build-skills.mjs): discover `src/*/package.json` folders that contain `SKILL.md` (sorted; optional name filter argument for a single skill) — the builder's only `SKILL.md` input is `src/<name>/SKILL.md`, there is no root one; per skill, wipe `skills/<name>/`, run its Vite build in its folder when a `viteConfig`/`entry` is declared (intermediate output stays at `src/<name>/dist/`), copy `SKILL.md` from the skill folder with the existing frontmatter-version sync, copy `LICENSE` (skill-local else root), copy `builtFile` into `skills/<name>/dist/`, copy `assets/` if present to `skills/<name>/assets/` skipping descriptor `exclude` paths, copy any extra descriptor `copy` paths, and write the generated minimal manifest using the same field pick-list as today's lines 44-56 (with `files` derived from what was actually copied). `test/` and excluded archive subtrees are never copied. Print one `pnpm dlx skills add ./skills/<name>` line per built skill. Root scripts become: `build` (assemble all, no bump), `build:skills` (bump built skills, then assemble — the successor to today's `build:skill`), `typecheck`, and `test` (build without bump, typecheck, then run every `src/*/test/*.test.mjs` via a small Node loop in the builder/test script rather than shell globs, for Windows/PowerShell safety).
 5. **Rewire shared config.** Update [tsconfig.json](tsconfig.json) `include` to `src/**/*.ts` (this already covers per-skill Vite configs at `src/*/vite.config.ts`; one root typecheck for all skills until a second TS skill justifies per-skill configs). Update [.gitignore](.gitignore): replace `skill-dist/` with an anchored `/skills/` entry (the unified build output), keep `dist/` (now per-skill intermediates under `src/<skill>/dist/`) and `node_modules/`. [.github/workflows/ci.yml](.github/workflows/ci.yml) needs no change if root `npm test` orchestrates everything.
-6. **Update docs.** New root README: layout diagram (`src/<skill>/` sources with optional `assets/`/`test/`, `skills/<skill>/` outputs), `npm install` once at root, `npm run build:skills`, the install forms from the container-folder section above (local `skills add ./skills` after a build as primary, per-skill `./skills/<name>` as fallback, GitHub-repo form only if `skills/` artifacts are committed), and the add-a-skill recipe (new `src/<name>/` folder + `SKILL.md` + `package.json` descriptor; TS skills add `vite.config.ts`, entry `.ts` files, and `test/`; any skill that ships runtime files adds `assets/`). In the moved skill README and [SKILL.md](SKILL.md), fix only path/command references (`skill-dist/` -> `skills/`, `src/slice.ts` -> `src/gpt-image-26-sprite-sheet/slice.ts` where the source repo is meant, `npm run build` meaning root build-all); the "run `npm install` in this skill's folder" installed-skill instructions stay as they are.
-7. **Verify end to end.** (a) `npm run typecheck` and `npm test` pass (existing 4 tests, now from `src/gpt-image-26-sprite-sheet/test/`). (b) `npm run build:skills` bumps the skill to 1.0.6 and produces `skills/gpt-image-26-sprite-sheet/`; inspect that `SKILL.md` frontmatter version, generated `package.json`, and `dist/slice.js` shebang all match today's output shape, and that no `test/` content leaked into the output. (c) Standalone smoke test: copy the built folder to a temp dir, `npm install` there, and slice a generated sheet with its own `dist/slice.js`. (d) Verify CLI discovery for each install form with `-l`: `skills add ./skills/gpt-image-26-sprite-sheet -l` (proven path, fallback), `skills add ./skills -l` (container parent — confirm it lists the built skill, picks it interactively, and check whether `--skill <name>` selects it non-interactively), and `skills add . -l` at the repo root (confirm it does not also surface the unbuilt source at `src/gpt-image-26-sprite-sheet/SKILL.md` or the archive at `assets/original/.../SKILL.md` as duplicates). Document the container form as primary if it passes, per-skill path otherwise. The GitHub form (`skills add <owner>/<repo>`) is only claimed in docs if `skills/` artifacts are committed, per the container decision above.
+6. **Update docs.** New root `README.md` (repo-level only): layout diagram (`src/<skill>/` sources — each skill's `SKILL.md`, code, optional `assets/`/`test/`, archives inside its own `assets/` — with `skills/<skill>/` outputs; no root `assets/` folder, no root `SKILL.md`), `npm install` once at root, `npm run build:skills`, the install forms from the container-folder section above (local `skills add ./skills` after a build as primary, per-skill `./skills/<name>` as fallback, GitHub-repo form only if `skills/` artifacts are committed), and the add-a-skill recipe (new `src/<name>/` folder containing its `SKILL.md` + `package.json` descriptor; TS skills add `vite.config.ts`, entry `.ts` files, and `test/`; any skill-specific files — runtime assets or local archives — go in that skill's own `assets/`, archives listed in the descriptor `exclude`). In the moved skill README and `SKILL.md`, fix only path/command references (`skill-dist/` -> `skills/`, `src/slice.ts` -> `src/gpt-image-26-sprite-sheet/slice.ts` where the source repo is meant, `assets/original/` and `assets/docs/` root paths -> `src/gpt-image-26-sprite-sheet/assets/...`, `npm run build` meaning root build-all); the "run `npm install` in this skill's folder" installed-skill instructions stay as they are.
+7. **Verify end to end.** (a) `npm run typecheck` and `npm test` pass (existing 4 tests, now from `src/gpt-image-26-sprite-sheet/test/`). (b) `npm run build:skills` bumps the skill to 1.0.6 and produces `skills/gpt-image-26-sprite-sheet/`; inspect that `SKILL.md` frontmatter version, generated `package.json`, and `dist/slice.js` shebang all match today's output shape, that no `test/` content and no excluded `assets/original/` or `assets/docs/` archive content leaked into the output, and that no root `assets/` folder and no root `SKILL.md` remain. (c) Standalone smoke test: copy the built folder to a temp dir, `npm install` there, and slice a generated sheet with its own `dist/slice.js`. (d) Verify CLI discovery for each install form with `-l`: `skills add ./skills/gpt-image-26-sprite-sheet -l` (proven path, fallback), `skills add ./skills -l` (container parent — confirm it lists the built skill, picks it interactively, and check whether `--skill <name>` selects it non-interactively), and `skills add . -l` at the repo root (confirm it does not also surface the unbuilt source at `src/gpt-image-26-sprite-sheet/SKILL.md` or the archive at `src/gpt-image-26-sprite-sheet/assets/original/.../SKILL.md` as duplicates). Document the container form as primary if it passes, per-skill path otherwise. The GitHub form (`skills add <owner>/<repo>`) is only claimed in docs if `skills/` artifacts are committed, per the container decision above.
 
 ## Out of scope
 
 - Publishing any package to the npm registry, and adopting npm/pnpm workspaces (Option 2 remains available later; nothing in Option 1 blocks it).
-- Migrating the other referenced skills (`gpt-image-gif`, `gpt-image-sticker-pack`, `gpt-image-2-6`, `gpt-image-markup-edit`, `varg-character-design`) — they become future drop-in folders under `src/`, with outputs under `skills/`.
-- Any change to slicer behavior, `SKILL.md` content beyond paths/versions, or the root `assets/original/` and `assets/docs/` archives.
+- Migrating the other referenced skills (`gpt-image-gif`, `gpt-image-sticker-pack`, `gpt-image-2-6`, `gpt-image-markup-edit`, `varg-character-design`) — they become future drop-in folders under `src/`, each with its own `assets/`/`test/` as needed, with outputs under `skills/`.
+- Any change to slicer behavior, `SKILL.md` content beyond paths/versions, or the contents of the moved archives (`src/<skill>/assets/original/`, `src/<skill>/assets/docs/`) beyond relocating them from the root `assets/` folder into the owning skill.
