@@ -20,7 +20,7 @@ src/
                                  archives listed in the descriptor
                                  "exclude" stay local
     test/                        dev-only tests, never copied to output
-skills/                          gitignored unified build output:
+skills/                          committed unified build output:
                                  skills/<skill-name>/ per skill, each a
                                  self-contained installable skill folder
 scripts/                         root build/test tooling
@@ -53,13 +53,18 @@ npm run typecheck      # typecheck all skill sources
 npm test               # build (no bump) + typecheck + run every src/*/test/
 ```
 
-`skills/` is gitignored build output, like each skill's own `dist/`
-intermediate. Rebuilding wipes and reassembles each `skills/<name>/`.
+`skills/` is committed build output (unlike each skill's own `dist/`
+intermediate under `src/<skill>/`, which stays gitignored). It is what
+`skills add` installs from a fresh clone or straight from GitHub, so
+rebuild it and commit it in the same change as any `src/<skill>/` edit —
+CI rebuilds and fails if the committed `skills/` differs from the
+sources. Rebuilding wipes and reassembles each `skills/<name>/`.
 
 ## Install a skill
 
-Build first, then install from the unified `skills/` folder with the
-skills CLI:
+Install from the unified `skills/` folder with the skills CLI — no
+build needed on a fresh clone, since the built output is committed
+(rebuild first only if you have just edited `src/`):
 
 ```bash
 npm run build:skills
@@ -78,9 +83,13 @@ skill-local archives as duplicates.
 Then run `npm install` once inside the installed skill folder to fetch its
 runtime dependencies (for the sprite-sheet skill, that is `sharp`).
 
-Installing straight from a GitHub remote (`pnpm dlx skills add <owner>/<repo>`)
-needs the built `skills/` output committed to the repo; until that decision
-is made, `skills/` stays gitignored and local builds are the install source.
+Installing straight from a GitHub remote needs no build either,
+because the built `skills/` output is committed:
+
+```bash
+pnpm dlx skills add maxzz/assets-gen-skills-121226                # pick from the list
+pnpm dlx skills add maxzz/assets-gen-skills-121226 --skill gpt-image-26-sprite-sheet
+```
 
 ## Add a skill
 

@@ -1,6 +1,9 @@
 node_modules/
-dist/
-/skills/
+# Per-skill Vite intermediates only. Built output under skills/ is
+# committed on purpose (installable without a rebuild) — do not ignore
+# it, and do not widen this to a bare dist/ pattern, which would also
+# ignore skills/<name>/dist/.
+src/*/dist/
 *.tsbuildinfo
 *.log
 .DS_Store

@@ -1,0 +1,21 @@
+{
+  "name": "gpt-image-26-sprite-sheet",
+  "version": "1.0.6",
+  "description": "Slice a game sprite sheet into frames, a looping GIF, an atlas PNG, and a TexturePacker JSON atlas for Phaser and Godot.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "slice-sprite-sheet": "./dist/slice.js"
+  },
+  "files": [
+    "dist",
+    "SKILL.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}
