@@ -4,22 +4,22 @@ overview: Compare three layouts for turning this single-skill repo into a multi-
 todos:
   - id: move-skill-folder
     content: Move skill sources incl. SKILL.md/README into src/gpt-image-26-sprite-sheet/ (code at skill root, test/ subfolder); distribute root assets/ into src/<skill>/assets/{original,docs}/ and remove root assets/; new repo-level root README
-    status: pending
+    status: completed
   - id: split-manifests
     content: Create src/<skill>/package.json (v1.0.5 + skill descriptor incl. assets exclude list, sharp runtime dep); slim root package.json to private orchestrator; regen lockfile
-    status: pending
+    status: completed
   - id: generalize-scripts
     content: Generalize bump-version.mjs per skill; replace build-skill.mjs with build-skills.mjs discovering src/* (SKILL.md read from skill folder) into skills/<name>/; rewire root build/test scripts
-    status: pending
+    status: completed
   - id: rewire-config
     content: Update tsconfig include, .gitignore (/skills/ build output), per-skill vite config entry; confirm CI unchanged
-    status: pending
+    status: completed
   - id: update-docs
     content: Update root + skill README/SKILL.md paths and add-a-skill recipe (all Markdown in skill folders, no root assets/)
-    status: pending
+    status: completed
   - id: verify-e2e
     content: Typecheck, test, build:skills (bump to 1.0.6), standalone smoke test, skills add -l discovery checks, no root assets/ or root SKILL.md remains
-    status: pending
+    status: completed
 isProject: false
 ---
 

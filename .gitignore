@@ -1,6 +1,6 @@
 node_modules/
 dist/
-skill-dist/
+/skills/
 *.tsbuildinfo
 *.log
 .DS_Store

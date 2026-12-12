@@ -1,99 +1,121 @@
-# Game sprite sheets for Phaser and Godot
+# Game asset generation skills
 
-A 4×4 GPT Image sprite sheet becomes frames, a looping GIF, an atlas PNG, and a [TexturePacker JSON Hash](https://www.codeandweb.com/texturepacker/documentation/texture-atlas-formats#json-hash) file that Phaser's `load.atlas` reads. Godot uses the same atlas grid.
+A collection of agent skills for generating game assets, kept as separate
+source folders under `src/` and built into one unified `skills/` folder that
+skills can be installed from.
 
-<p><img src="https://s3.varg.ai/files/194b94d0-58ff-4e8b-91de-4f1959d04013/file_1dadec5fbb07.webp" alt="A 4x4 sprite sheet of a cartoon knight beside the sliced run cycle." width="480"></p>
+## Layout
 
-The sheet spec is the one @SSSS_CRYPTOMAN published for GPT Image (translated in [SKILL.md](./SKILL.md)). The slicer is a TypeScript port of the MIT-licensed `slice.sh` from [vargHQ/skills](https://github.com/vargHQ/skills) (`gpt-image-26-sprite-sheet`). It does not need bash or ImageMagick.
+```text
+src/
+  <skill-name>/                  one folder per skill; everything for that
+                                 skill lives here and builds from here
+    SKILL.md                     skill instructions (the build input)
+    README.md                    skill's dev-facing README
+    package.json                 source manifest + "skill" build descriptor
+    vite.config.ts               code skills only
+    <entry>.ts, helpers...       code skills only
+    assets/                      files pertaining to this skill only;
+                                 runtime files are copied to the output,
+                                 archives listed in the descriptor
+                                 "exclude" stay local
+    test/                        dev-only tests, never copied to output
+skills/                          gitignored unified build output:
+                                 skills/<skill-name>/ per skill, each a
+                                 self-contained installable skill folder
+scripts/                         root build/test tooling
+package.json                     private root orchestrator (tooling only;
+                                 not itself a skill, never published)
+```
+
+There is no root-level `assets/` folder and no root `SKILL.md`: every asset
+and every Markdown file a skill needs lives in its own `src/<skill>/` folder.
+The only Markdown at the root is this repo-level README.
+
+## Skills
+
+- [`gpt-image-26-sprite-sheet`](src/gpt-image-26-sprite-sheet/README.md) —
+  slice a 4×4 GPT Image sprite sheet into frames, a looping GIF, an atlas
+  PNG, and a TexturePacker JSON atlas for Phaser; Godot uses the same grid.
 
 ## Build
 
-Node.js 20 or newer.
+Node.js 20 or newer. Install the root tooling once:
 
 ```bash
 npm install
 ```
 
-`npm install` builds `dist/slice.js` with Vite. After you edit `src/slice.ts`, run `npm run build`. `npm test` typechecks, rebuilds, and runs the slicer against generated sheets.
+```bash
+npm run build          # build every skill into skills/<name>/ (no version bump)
+npm run build:skills   # bump each built skill's patch version, then build
+npm run typecheck      # typecheck all skill sources
+npm test               # build (no bump) + typecheck + run every src/*/test/
+```
 
-### Build an installable skill folder
+`skills/` is gitignored build output, like each skill's own `dist/`
+intermediate. Rebuilding wipes and reassembles each `skills/<name>/`.
+
+## Install a skill
+
+Build first, then install from the unified `skills/` folder with the
+skills CLI:
 
 ```bash
-pnpm run build:skill
-pnpm dlx skills add ./skill-dist/gpt-image-26-sprite-sheet
+npm run build:skills
+
+pnpm dlx skills add ./skills                               # pick from the list
+pnpm dlx skills add .                                      # same, from the repo root
+pnpm dlx skills add ./skills --skill gpt-image-26-sprite-sheet  # one skill, non-interactively
+pnpm dlx skills add ./skills/gpt-image-26-sprite-sheet     # one skill directly
+pnpm dlx skills add ./skills/gpt-image-26-sprite-sheet -g  # all projects
 ```
 
-`build:skill` first bumps the patch version (`scripts/bump-version.mjs` — updates `package.json` and `package-lock.json`, with no git commit or tag), then assembles `skill-dist/gpt-image-26-sprite-sheet/` — `SKILL.md`, the built `dist/slice.js`, `LICENSE`, and a minimal `package.json` with the `sharp` runtime dependency — separate from the Vite output in `dist/`. Anyone can install that folder with the skills CLI (`pnpm dlx skills add ...`, or `npx skills add ...`; add `-g` for all projects), then run `npm install` once inside the installed skill folder to fetch `sharp`. `skill-dist/` is gitignored, like `dist/`.
+Verified: each local form above (`-l` listing) finds the built skill(s) in
+`skills/` and does not surface the unbuilt sources under `src/` or the
+skill-local archives as duplicates.
 
-| Path | Role |
-|---|---|
-| `src/slice.ts` | Slicer source |
-| `dist/slice.js` | Vite build. This is what you run. Not committed. |
-| `SKILL.md` | Instructions for an agent that generates the sheet and then slices it |
+Then run `npm install` once inside the installed skill folder to fetch its
+runtime dependencies (for the sprite-sheet skill, that is `sharp`).
 
-Runtime dependency: [`sharp`](https://sharp.pixelplumbing.com/). [`gifenc`](https://github.com/mattdesl/gifenc) is bundled into `dist/slice.js`.
+Installing straight from a GitHub remote (`pnpm dlx skills add <owner>/<repo>`)
+needs the built `skills/` output committed to the repo; until that decision
+is made, `skills/` stays gitignored and local builds are the install source.
 
-## Slice a sheet
+## Add a skill
 
-```bash
-node dist/slice.js knight_run.png 4 4
-node dist/slice.js knight_run.png 4 4 --key white --align
-node dist/slice.js knight_run.png 4 4 --frames 14 --fps 10
-node dist/slice.js run.gif 9 1 --name run
-```
+1. Create `src/<skill-name>/` containing its `SKILL.md` and a `package.json`.
+   The manifest carries the usual fields (`name`, `version`, `description`,
+   `license`, `type`, `engines`, runtime `dependencies`) plus a `skill`
+   build descriptor:
 
-| Option | Does |
-|---|---|
-| `--key COLOR` | Makes that background colour transparent (`white`, `#rrggbb`). Tolerance is `--fuzz` (default 8%). |
-| `--align` | Moves each frame so the lowest drawn pixel sits on the median ground line. |
-| `--center` | With `--align`, also centres each frame on the median horizontal centre. |
-| `--fps N` | GIF speed and `meta.frameRate` (default 12). |
-| `--frames N` | The first N cells, left to right, top to bottom. |
-| `--name`, `--out` | File prefix and output folder. |
+   ```json
+   {
+     "name": "<skill-name>",
+     "version": "1.0.0",
+     "description": "...",
+     "license": "MIT",
+     "type": "module",
+     "engines": { "node": ">=20" },
+     "skill": {
+       "entry": "index.ts",
+       "viteConfig": "vite.config.ts",
+       "builtFile": "dist/index.js",
+       "copy": [],
+       "exclude": ["assets/original", "assets/docs"]
+     }
+   }
+   ```
 
-Output folder (default: next to the sheet, named `<name>_sprites`):
-
-```text
-frames/NAME_00.png …
-NAME.gif
-NAME_atlas.png
-NAME.json
-```
-
-Use `--align` for idle, walk, and attack cycles. Leave it off for runs and jumps that include airborne frames: a frame in the air is pulled down onto the ground line.
-
-A multi-page GIF is laid out left to right, one page per cell, and then sliced. Pass the page count as the column count and `1` as the row count.
-
-## Use the atlas
-
-Phaser 3:
-
-```js
-this.load.atlas('knight', 'knight_run_atlas.png', 'knight_run.json');
-this.anims.create({
-  key: 'run',
-  frames: this.anims.generateFrameNames('knight', { prefix: 'knight_run_', start: 0, end: 15, zeroPad: 2 }),
-  frameRate: 12,
-  repeat: -1
-});
-this.add.sprite(400, 300, 'knight').play('run');
-```
-
-Godot 4 does not read the JSON. On an AnimatedSprite2D, use "Add frames from sprite sheet" on `NAME_atlas.png` and set Horizontal and Vertical from `meta.grid` (4 and 4).
-
-## Push to GitHub
-
-`dist/` and `node_modules/` are gitignored. Clone, then `npm install`, which builds `dist/`.
-
-```bash
-git add .
-git commit -m "Add the TypeScript sprite-sheet slicer"
-git remote add origin git@github.com:USER/gpt-image-26-sprite-sheet.git
-git push -u origin HEAD
-```
-
-GitHub Actions runs `npm test` on push and pull request (`.github/workflows/ci.yml`).
+2. Code skills add their entry `.ts` files (at the skill folder root), a
+   `vite.config.ts`, and tests under `test/`. Prompt-only skills omit
+   `entry`/`viteConfig`/`builtFile` — the builder then only copies
+   `SKILL.md`, `LICENSE`, and `assets/`.
+3. Skill-specific files go in `assets/` inside the skill folder; runtime
+   files are copied to the output, archives are listed in `exclude`.
+4. Run `npm run build:skills` — the skill appears at `skills/<skill-name>/`
+   with no root changes needed.
 
 ## License
 
-MIT. See [LICENSE](./LICENSE). The original skill and `slice.sh` are copyright vargHQ. The 4×4 prompt is credited to [@SSSS_CRYPTOMAN](https://x.com/SSSS_CRYPTOMAN/status/2097797456117539136).
+MIT. See [LICENSE](LICENSE).

@@ -1,44 +1,24 @@
 {
-    "name": "gpt-image-26-sprite-sheet",
-    "version": "1.0.5",
-    "description": "Slice a game sprite sheet into frames, a looping GIF, an atlas PNG, and a TexturePacker JSON atlas for Phaser and Godot.",
+    "name": "assets-gen-skills",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Agent skills for generating game assets: per-skill sources under src/, built into the unified skills/ folder.",
     "license": "MIT",
     "type": "module",
     "engines": {
         "node": ">=20"
     },
-    "bin": {
-        "slice-sprite-sheet": "./dist/slice.js"
-    },
-    "files": [
-        "dist",
-        "SKILL.md",
-        "README.md",
-        "LICENSE"
-    ],
-    "keywords": [
-        "sprite-sheet",
-        "texture-atlas",
-        "phaser",
-        "godot",
-        "gif",
-        "gpt-image"
-    ],
     "devDependencies": {
         "@types/node": "^26.6.11",
+        "gifenc": "^1.0.3",
+        "sharp": "^0.35.6",
         "typescript": "^7.0.2",
         "vite": "^8.4.2"
     },
-    "dependencies": {
-        "gifenc": "^1.0.3",
-        "sharp": "^0.35.6"
-    },
     "scripts": {
-        "build": "vite build",
-        "build:skill": "node scripts/bump-version.mjs && pnpm run build && node scripts/build-skill.mjs",
-        "prepare": "vite build",
+        "build": "node scripts/build-skills.mjs",
+        "build:skills": "node scripts/bump-version.mjs && node scripts/build-skills.mjs",
         "typecheck": "tsc --noEmit",
-        "test": "pnpm run build && pnpm run typecheck && node --test test/cli.test.mjs",
-        "slice": "node dist/slice.js"
+        "test": "node scripts/build-skills.mjs && tsc --noEmit && node scripts/run-tests.mjs"
     }
 }
