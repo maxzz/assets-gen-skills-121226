@@ -15,6 +15,8 @@ export async function convertGif(options: Options): Promise<number> {
         throw new CliError(`no such file: ${options.inputPath}`);
     }
 
+    // --- probe the GIF ----------------------------------------------------
+
     const probe = probeGif(await readFile(options.inputPath));
 
     if (!options.mp4 && options.mp4FlagsProvided) {
@@ -27,6 +29,7 @@ export async function convertGif(options: Options): Promise<number> {
     const mp4Path = path.join(options.outDir, `${name}.mp4`);
 
     // --- animated WebP (default output) -----------------------------------
+
     let written = 0;
     const webpTool = await pickWebpTool();
     let webpWritten = false;
@@ -43,6 +46,7 @@ export async function convertGif(options: Options): Promise<number> {
     }
 
     // --- MP4 (opt-in with --mp4; needs ffmpeg) ----------------------------
+
     let mp4Written = false;
     if (options.mp4) {
         if (!hasFfmpeg()) {
@@ -69,6 +73,7 @@ export async function convertGif(options: Options): Promise<number> {
     }
 
     // --- report -------------------------------------------------------------
+
     print_GifLine(options.inputPath, probe.width, probe.height, probe.frames, probe.durationMs, gifBytes);
     if (webpWritten && webpTool !== null) {
         print_WebpLine(webpPath, await fileSize(webpPath), gifBytes, webpTool, options.quality);
@@ -76,6 +81,8 @@ export async function convertGif(options: Options): Promise<number> {
     if (mp4Written) {
         print_Mp4Line(mp4Path, await fileSize(mp4Path), gifBytes, probe.durationMs, options.loops, options.crf, options.bg);
     }
+
+    //-----------------------------------------------------------------------
 
     return written > 0 ? 0 : 1;
 }
