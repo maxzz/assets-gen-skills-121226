@@ -1,6 +1,6 @@
-import { spawn } from "node:child_process";
-import { accessSync, constants } from "node:fs";
 import path from "node:path";
+import { accessSync, constants } from "node:fs";
+import { spawn } from "node:child_process";
 
 /** Run a command, capturing stdout. Null when the command cannot be run. */
 export function runCapture(command: string, args: string[]): Promise<string | null> {
