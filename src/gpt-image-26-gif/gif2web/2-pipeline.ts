@@ -1,6 +1,6 @@
 import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { probeGif } from "./3-probe";
+import { probeGif } from "./3-probe-gif";
 import { convertToWebp, pickWebpTool } from "./5-webp";
 import { convertToMp4, hasFfmpeg } from "./6-mp4";
 import { printGifLine, printMp4Line, printWebpLine } from "./7-report";
@@ -31,7 +31,7 @@ export async function convertGif(options: Options): Promise<number> {
     let webpWritten = false;
     if (webpTool === null) {
         console.error(
-            'WebP not created: no WebP encoder found (need ffmpeg with libwebp_anim, ' +
+            'WebP not created: no WebP encoder found (need ffmpeg with libwebp_anim, \n' +
                 'gif2webp or magick with WebP support; set GIF2WEB_WEBP=ffmpeg|gif2webp|magick to choose)',
         );
     } else if (await convertToWebp(webpTool, options.inputPath, webpPath, options.quality)) {
@@ -46,8 +46,7 @@ export async function convertGif(options: Options): Promise<number> {
     if (options.mp4) {
         if (!hasFfmpeg()) {
             console.error(
-                'MP4 not created: MP4 cannot be created until FFmpeg is installed ' +
-                    '(install ffmpeg to enable --mp4)',
+                'MP4 not created: MP4 cannot be created until FFmpeg is installed (install ffmpeg to enable --mp4)',
             );
         } else if (
             await convertToMp4({
