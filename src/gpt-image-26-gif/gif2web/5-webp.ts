@@ -1,4 +1,4 @@
-import { runCapture, runQuiet, findOnPath } from "./3-tools";
+import { runCapture, runQuiet, findOnPath } from "./4-tools";
 
 export type WebpTool = 'ffmpeg' | 'gif2webp' | 'magick';
 

@@ -14,7 +14,7 @@
  * --mp4. No bash needed; probing is done in TypeScript.
  */
 import { parseOptions } from "./gif2web/1-options";
-import { convertGif } from "./gif2web/7-pipeline";
+import { convertGif } from "./gif2web/2-pipeline";
 import { CliError } from "./gif2web/9-types";
 
 try {

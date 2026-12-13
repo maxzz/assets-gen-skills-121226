@@ -1,14 +1,10 @@
 import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { probeGif } from "./2-probe";
-import { convertToWebp, pickWebpTool } from "./4-webp";
-import { convertToMp4, hasFfmpeg } from "./5-mp4";
-import { printGifLine, printMp4Line, printWebpLine } from "./6-report";
+import { probeGif } from "./3-probe";
+import { convertToWebp, pickWebpTool } from "./5-webp";
+import { convertToMp4, hasFfmpeg } from "./6-mp4";
+import { printGifLine, printMp4Line, printWebpLine } from "./7-report";
 import { CliError, type Options } from "./9-types";
-
-async function fileSize(file: string): Promise<number> {
-    return (await stat(file)).size;
-}
 
 export async function convertGif(options: Options): Promise<number> {
     let gifBytes: number;
@@ -82,4 +78,8 @@ export async function convertGif(options: Options): Promise<number> {
     }
 
     return written > 0 ? 0 : 1;
+}
+
+async function fileSize(file: string): Promise<number> {
+    return (await stat(file)).size;
 }
