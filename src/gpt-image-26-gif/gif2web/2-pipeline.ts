@@ -4,7 +4,7 @@ import path from "node:path";
 import { probeGif } from "./3-probe-gif";
 import { convertToWebp, pickWebpTool } from "./4-1-webp";
 import { convertToMp4, hasFfmpeg } from "./4-2-mp4";
-import { printGifLine, printMp4Line, printWebpLine } from "./7-report";
+import { print_GifLine, print_Mp4Line, print_WebpLine } from "./7-report";
 import { CliError, type Options } from "./9-types";
 
 export async function convertGif(options: Options): Promise<number> {
@@ -69,12 +69,12 @@ export async function convertGif(options: Options): Promise<number> {
     }
 
     // --- report -------------------------------------------------------------
-    printGifLine(options.inputPath, probe.width, probe.height, probe.frames, probe.durationMs, gifBytes);
+    print_GifLine(options.inputPath, probe.width, probe.height, probe.frames, probe.durationMs, gifBytes);
     if (webpWritten && webpTool !== null) {
-        printWebpLine(webpPath, await fileSize(webpPath), gifBytes, webpTool, options.quality);
+        print_WebpLine(webpPath, await fileSize(webpPath), gifBytes, webpTool, options.quality);
     }
     if (mp4Written) {
-        printMp4Line(mp4Path, await fileSize(mp4Path), gifBytes, probe.durationMs, options.loops, options.crf, options.bg);
+        print_Mp4Line(mp4Path, await fileSize(mp4Path), gifBytes, probe.durationMs, options.loops, options.crf, options.bg);
     }
 
     return written > 0 ? 0 : 1;

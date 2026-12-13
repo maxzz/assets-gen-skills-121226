@@ -1,13 +1,13 @@
-export function printGifLine(inputPath: string, width: number, height: number, frames: number, durationMs: number, bytes: number): void {
+export function print_GifLine(inputPath: string, width: number, height: number, frames: number, durationMs: number, bytes: number): void {
     console.log(`GIF   ${inputPath}`);
     console.log(`      ${width}x${height}, ${frames} frames, ${seconds(durationMs)} s per loop, ${kb(bytes)}`);
 }
 
-export function printWebpLine(outputPath: string, bytes: number, gifBytes: number, tool: string, quality: number): void {
+export function print_WebpLine(outputPath: string, bytes: number, gifBytes: number, tool: string, quality: number): void {
     console.log(`WebP  ${outputPath}  ${kb(bytes)}  (${pct(bytes, gifBytes)} of the GIF, via ${tool}, quality ${quality})`);
 }
 
-export function printMp4Line(outputPath: string, bytes: number, gifBytes: number, durationMs: number, loops: number, crf: number, bg: string): void {
+export function print_Mp4Line(outputPath: string, bytes: number, gifBytes: number, durationMs: number, loops: number, crf: number, bg: string): void {
     console.log(
         `MP4   ${outputPath}  ${kb(bytes)}  (${pct(bytes, gifBytes)} of the GIF, ${seconds(durationMs * loops)} s = ${loops} loop(s), crf ${crf}, bg ${bg})`,
     );
