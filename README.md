@@ -36,7 +36,11 @@ The only Markdown at the root is this repo-level README.
 
 - [`gpt-image-26-sprite-sheet`](src/gpt-image-26-sprite-sheet/README.md) —
   slice a 4×4 GPT Image sprite sheet into frames, a looping GIF, an atlas
-  PNG, and a TexturePacker JSON atlas for Phaser; Godot uses the same grid.
+  PNG, and a TexturePacker JSON Hash atlas for Phaser; Godot uses the same grid.
+- [`gpt-image-26-gif`](src/gpt-image-26-gif/README.md) —
+  turn a still or prompt into a looping GPT Image 2.6 GIF within its pixel
+  budget, then convert it to an animated WebP (and MP4 with `--mp4` when
+  ffmpeg is present) for the web.
 
 ## Build
 

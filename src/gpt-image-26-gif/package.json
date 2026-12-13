@@ -1,0 +1,22 @@
+{
+    "name": "gpt-image-26-gif",
+    "version": "1.0.0",
+    "description": "Turn a still, mascot, logo or prompt into a looping GPT Image 2.6 GIF, then convert it to an animated WebP (and MP4 with --mp4 when ffmpeg is present) with a TypeScript CLI.",
+    "license": "MIT",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "bin": {
+        "gif2web": "./dist/gif2web.js"
+    },
+    "skill": {
+        "entry": "gif2web.ts",
+        "viteConfig": "vite.config.ts",
+        "builtFile": "dist/gif2web.js",
+        "copy": [],
+        "exclude": [
+            "assets/original"
+        ]
+    }
+}
