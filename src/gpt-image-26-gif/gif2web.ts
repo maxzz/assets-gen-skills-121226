@@ -18,14 +18,14 @@ import { convertGif } from "./gif2web/7-pipeline";
 import { CliError } from "./gif2web/9-types";
 
 try {
-  process.exit(await convertGif(parseOptions(process.argv.slice(2))));
+    process.exit(await convertGif(parseOptions(process.argv.slice(2))));
 } catch (error) {
-  if (error instanceof CliError) {
-    console.error(error.message);
-  } else if (error instanceof Error) {
-    console.error(error.stack ?? error.message);
-  } else {
-    console.error(String(error));
-  }
-  process.exit(1);
+    if (error instanceof CliError) {
+        console.error(error.message);
+    } else if (error instanceof Error) {
+        console.error(error.stack ?? error.message);
+    } else {
+        console.error(String(error));
+    }
+    process.exit(1);
 }
