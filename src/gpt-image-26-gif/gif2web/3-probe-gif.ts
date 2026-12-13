@@ -80,6 +80,8 @@ export function probeGif(data: Uint8Array): Probe {
     };
 }
 
+//---------------------------------------------------------------------------
+
 function fail(detail: string): never {
     throw new CliError(`cannot read GIF: ${detail}`);
 }

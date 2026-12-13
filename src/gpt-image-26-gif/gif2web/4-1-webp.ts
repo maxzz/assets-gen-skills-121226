@@ -2,6 +2,8 @@ import { runCapture, runQuiet, findOnPath } from "./8-tools";
 
 export type WebpTool = 'ffmpeg' | 'gif2webp' | 'magick';
 
+//---------------------------------------------------------------------------
+
 const WEBP_TOOLS: WebpTool[] = ['ffmpeg', 'gif2webp', 'magick'];
 
 /**
@@ -33,20 +35,17 @@ async function toolWorks(tool: WebpTool): Promise<boolean> {
     return formats !== null && /(^|\s)WEBP(\s|$)/im.test(formats);
 }
 
+//---------------------------------------------------------------------------
+
 /** Write the animated WebP with the picked tool; true on success. */
-export async function convertToWebp(
-    tool: WebpTool,
-    inputPath: string,
-    outputPath: string,
-    quality: number,
-): Promise<boolean> {
+export async function convertToWebp(tool: WebpTool, inputPath: string, outputPath: string, quality: number): Promise<boolean> {
     const args =
         tool === 'ffmpeg'
             ? ['-y', '-v', 'error', '-i', inputPath, '-c:v', 'libwebp_anim', '-lossless', '0',
-               '-q:v', String(quality), '-compression_level', '6', '-loop', '0', outputPath]
+                '-q:v', String(quality), '-compression_level', '6', '-loop', '0', outputPath]
             : tool === 'gif2webp'
-              ? ['-quiet', '-mixed', '-q', String(quality), '-m', '6', inputPath, '-o', outputPath]
-              : [inputPath, '-coalesce', '-quality', String(quality),
-                 '-define', 'webp:method=6', '-loop', '0', outputPath];
+                ? ['-quiet', '-mixed', '-q', String(quality), '-m', '6', inputPath, '-o', outputPath]
+                : [inputPath, '-coalesce', '-quality', String(quality),
+                    '-define', 'webp:method=6', '-loop', '0', outputPath];
     return runQuiet(tool, args);
 }
