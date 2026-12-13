@@ -1,10 +1,10 @@
 import { runCapture, runQuiet, findOnPath } from "./8-tools";
 
-export type WebpTool = 'ffmpeg' | 'gif2webp' | 'magick';
+export type WebpTool = (typeof WEBP_TOOLS)[number];
 
 //---------------------------------------------------------------------------
 
-const WEBP_TOOLS: WebpTool[] = ['ffmpeg', 'gif2webp', 'magick'];
+const WEBP_TOOLS = ['ffmpeg', 'gif2webp', 'magick'] as const;
 
 /**
  * Pick the animated-WebP encoder, mirroring gif2web.sh: GIF2WEB_WEBP forces
@@ -14,7 +14,7 @@ const WEBP_TOOLS: WebpTool[] = ['ffmpeg', 'gif2webp', 'magick'];
 export async function pickWebpTool(): Promise<WebpTool | null> {
     const forced = process.env.GIF2WEB_WEBP;
     if (forced !== undefined && forced !== '') {
-        if (!(WEBP_TOOLS as string[]).includes(forced)) return null;
+        if (!(WEBP_TOOLS as readonly string[]).includes(forced)) return null;
         return (await toolWorks(forced as WebpTool)) ? (forced as WebpTool) : null;
     }
     for (const tool of WEBP_TOOLS) {
