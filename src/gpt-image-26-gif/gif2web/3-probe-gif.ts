@@ -12,15 +12,15 @@ export function probeGif(data: Uint8Array): Probe {
         throw new CliError(`cannot read GIF: ${detail}`);
     };
 
-    if (
-        data.length < 13 ||
-        data[0] !== 0x47 || // G
-        data[1] !== 0x49 || // I
-        data[2] !== 0x46 || // F
-        data[3] !== 0x38 || // 8
-        (data[4] !== 0x37 && data[4] !== 0x39) || // 7 | 9
-        data[5] !== 0x61 // a
-    ) {
+    const isGif = data.length >= 13 &&
+        data[0] === 0x47 && // G
+        data[1] === 0x49 && // I
+        data[2] === 0x46 && // F
+        data[3] === 0x38 && // 8
+        (data[4] === 0x37 || data[4] === 0x39) && // 7 | 9
+        data[5] === 0x61; // a
+
+    if (!isGif) {
         fail('not a GIF file (expected a GIF87a or GIF89a header)');
     }
 
