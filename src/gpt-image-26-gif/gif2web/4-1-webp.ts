@@ -13,13 +13,25 @@ const WEBP_TOOLS = ['ffmpeg', 'gif2webp', 'magick'] as const;
  */
 export async function pickWebpTool(): Promise<WebpTool | null> {
     const forced = process.env.GIF2WEB_WEBP;
+
     if (forced !== undefined && forced !== '') {
-        if (!(WEBP_TOOLS as readonly string[]).includes(forced)) return null;
-        return (await toolWorks(forced as WebpTool)) ? (forced as WebpTool) : null;
+        if (!(WEBP_TOOLS as readonly string[]).includes(forced)) {
+            return null;
+        }
+
+        if (await toolWorks(forced as WebpTool)) {
+            return forced as WebpTool;
+        }
+
+        return null;
     }
+
     for (const tool of WEBP_TOOLS) {
-        if (await toolWorks(tool)) return tool;
+        if (await toolWorks(tool)) {
+            return tool;
+        }
     }
+
     return null;
 }
 
@@ -28,10 +40,13 @@ async function toolWorks(tool: WebpTool): Promise<boolean> {
         const encoders = await runCapture('ffmpeg', ['-hide_banner', '-encoders']);
         return encoders !== null && /(^|\s)libwebp_anim(\s|$)/m.test(encoders);
     }
+
     if (tool === 'gif2webp') {
         return findOnPath('gif2webp') !== null;
     }
+
     const formats = await runCapture('magick', ['-list', 'format']);
+    
     return formats !== null && /(^|\s)WEBP(\s|$)/im.test(formats);
 }
 

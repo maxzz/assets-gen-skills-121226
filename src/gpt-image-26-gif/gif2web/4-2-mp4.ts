@@ -25,11 +25,13 @@ export async function convertToMp4(request: Mp4Request): Promise<boolean> {
     const evenWidth = Math.floor(request.width / 2) * 2;
     const evenHeight = Math.floor(request.height / 2) * 2;
     const totalSeconds = (request.durationMs / 1000) * request.loops;
+    
     const filter =
         `[0:v]loop=loop=${request.loops - 1}:size=32767:start=0,` +
         `tpad=stop_mode=clone:stop_duration=2,format=rgba,crop=${evenWidth}:${evenHeight}:0:0[fg];` +
         `color=c=${request.bg}:s=${evenWidth}x${evenHeight}:r=50[bg];` +
         `[bg][fg]overlay=shortest=1:format=auto,format=yuv420p[v]`;
+
     return runQuiet('ffmpeg', [
         '-y', '-v', 'error', '-i', request.inputPath,
         '-filter_complex', filter,
