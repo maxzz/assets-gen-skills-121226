@@ -1,14 +1,11 @@
 import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { probeGif } from "./2-probe";
-import { convertToWebp, pickWebpTool } from "./4-webp";
-import { convertToMp4, hasFfmpeg } from "./5-mp4";
-import { printGifLine, printMp4Line, printWebpLine } from "./6-report";
-import { CliError, type Options } from "./9-types";
 
-async function fileSize(file: string): Promise<number> {
-    return (await stat(file)).size;
-}
+import { probeGif } from "./3-probe-gif";
+import { convertToWebp, pickWebpTool } from "./4-1-webp";
+import { convertToMp4, hasFfmpeg } from "./4-2-mp4";
+import { print_GifLine, print_Mp4Line, print_WebpLine } from "./7-report";
+import { CliError, type Options } from "./9-types";
 
 export async function convertGif(options: Options): Promise<number> {
     let gifBytes: number;
@@ -17,6 +14,8 @@ export async function convertGif(options: Options): Promise<number> {
     } catch {
         throw new CliError(`no such file: ${options.inputPath}`);
     }
+
+    // --- probe the GIF ----------------------------------------------------
 
     const probe = probeGif(await readFile(options.inputPath));
 
@@ -30,12 +29,13 @@ export async function convertGif(options: Options): Promise<number> {
     const mp4Path = path.join(options.outDir, `${name}.mp4`);
 
     // --- animated WebP (default output) -----------------------------------
+
     let written = 0;
     const webpTool = await pickWebpTool();
     let webpWritten = false;
     if (webpTool === null) {
         console.error(
-            'WebP not created: no WebP encoder found (need ffmpeg with libwebp_anim, ' +
+            'WebP not created: no WebP encoder found (need ffmpeg with libwebp_anim, \n' +
                 'gif2webp or magick with WebP support; set GIF2WEB_WEBP=ffmpeg|gif2webp|magick to choose)',
         );
     } else if (await convertToWebp(webpTool, options.inputPath, webpPath, options.quality)) {
@@ -46,12 +46,12 @@ export async function convertGif(options: Options): Promise<number> {
     }
 
     // --- MP4 (opt-in with --mp4; needs ffmpeg) ----------------------------
+
     let mp4Written = false;
     if (options.mp4) {
         if (!hasFfmpeg()) {
             console.error(
-                'MP4 not created: MP4 cannot be created until FFmpeg is installed ' +
-                    '(install ffmpeg to enable --mp4)',
+                'MP4 not created: MP4 cannot be created until FFmpeg is installed (install ffmpeg to enable --mp4)',
             );
         } else if (
             await convertToMp4({
@@ -73,13 +73,20 @@ export async function convertGif(options: Options): Promise<number> {
     }
 
     // --- report -------------------------------------------------------------
-    printGifLine(options.inputPath, probe.width, probe.height, probe.frames, probe.durationMs, gifBytes);
+
+    print_GifLine(options.inputPath, probe.width, probe.height, probe.frames, probe.durationMs, gifBytes);
     if (webpWritten && webpTool !== null) {
-        printWebpLine(webpPath, await fileSize(webpPath), gifBytes, webpTool, options.quality);
+        print_WebpLine(webpPath, await fileSize(webpPath), gifBytes, webpTool, options.quality);
     }
     if (mp4Written) {
-        printMp4Line(mp4Path, await fileSize(mp4Path), gifBytes, probe.durationMs, options.loops, options.crf, options.bg);
+        print_Mp4Line(mp4Path, await fileSize(mp4Path), gifBytes, probe.durationMs, options.loops, options.crf, options.bg);
     }
 
+    //-----------------------------------------------------------------------
+
     return written > 0 ? 0 : 1;
+}
+
+async function fileSize(file: string): Promise<number> {
+    return (await stat(file)).size;
 }

@@ -23,15 +23,15 @@ import { sliceSheet } from "./slice/2-pipeline";
 import { CliError } from "./slice/9-types";
 
 try {
-  await sliceSheet(parseOptions(process.argv.slice(2)));
-  process.exit(0);
+    await sliceSheet(parseOptions(process.argv.slice(2)));
+    process.exit(0);
 } catch (error) {
-  if (error instanceof CliError) {
-    console.error(error.message);
-  } else if (error instanceof Error) {
-    console.error(error.stack ?? error.message);
-  } else {
-    console.error(String(error));
-  }
-  process.exit(1);
+    if (error instanceof CliError) {
+        console.error(error.message);
+    } else if (error instanceof Error) {
+        console.error(error.stack ?? error.message);
+    } else {
+        console.error(String(error));
+    }
+    process.exit(1);
 }
